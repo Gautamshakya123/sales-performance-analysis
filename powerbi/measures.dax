@@ -1,0 +1,86 @@
+// DAX measures for sales_performance.pbix
+// Create a blank table named "_Measures" (Enter data, one empty column) and add each measure to it.
+// Check the results against docs/expected_kpi_values.md.
+
+// ---------- Core ----------
+Total Sales = SUM ( FactSales[Sales] )
+
+Total Profit = SUM ( FactSales[Profit] )
+
+Total Quantity = SUM ( FactSales[Quantity] )
+
+// One order has several lines, so count distinct Order IDs.
+Total Orders = DISTINCTCOUNT ( FactSales[Order ID] )
+
+Total Customers = DISTINCTCOUNT ( FactSales[Customer ID] )
+
+Profit Margin % = DIVIDE ( [Total Profit], [Total Sales] )
+
+Average Order Value = DIVIDE ( [Total Sales], [Total Orders] )
+
+// Simple average of line discounts (not weighted by sales).
+Average Discount % = AVERAGE ( FactSales[Discount] )
+
+Loss Lines = CALCULATE ( COUNTROWS ( FactSales ), FactSales[Profit] < 0 )
+
+// ---------- Time intelligence (DimDate must be marked as the date table) ----------
+Sales YTD = TOTALYTD ( [Total Sales], DimDate[Date] )
+
+Sales Previous Year = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+Sales YoY % =
+DIVIDE ( [Total Sales] - [Sales Previous Year], [Sales Previous Year] )
+
+Profit Previous Year = CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+Profit YoY % =
+DIVIDE ( [Total Profit] - [Profit Previous Year], [Profit Previous Year] )
+
+// Ship-date view uses the inactive relationship DimDate[Date] -> FactSales[Ship Date].
+Sales by Ship Date =
+CALCULATE ( [Total Sales], USERELATIONSHIP ( DimDate[Date], FactSales[Ship Date] ) )
+
+// ---------- Targets (assumption: same month last year +10%, see docs/requirements.md) ----------
+// FactSalesTarget is at Month x Category grain. It relates to DimDate on [Month Start];
+// category is applied with TREATAS, so the target is valid at Category level and above only
+// (not for sub-category, product, region or customer filters).
+Sales Target =
+CALCULATE (
+    SUM ( FactSalesTarget[Sales Target] ),
+    TREATAS ( VALUES ( DimProduct[Category] ), FactSalesTarget[Category] )
+)
+
+// Compare only months that have a target (2014 has none).
+Sales In Target Months =
+SUMX (
+    VALUES ( DimDate[Year Month] ),
+    IF ( NOT ISBLANK ( [Sales Target] ), [Total Sales] )
+)
+
+Target Attainment % = DIVIDE ( [Sales In Target Months], [Sales Target] )
+
+Target Gap = [Sales In Target Months] - [Sales Target]
+
+// ---------- Customers ----------
+// Customers whose first order falls in the selected period.
+New Customers =
+VAR firstDates =
+    ADDCOLUMNS ( VALUES ( FactSales[Customer ID] ),
+        "@first", CALCULATE ( MIN ( FactSales[Order Date] ), ALL ( DimDate ) ) )
+RETURN
+    COUNTROWS ( FILTER ( firstDates,
+        [@first] >= MIN ( DimDate[Date] ) && [@first] <= MAX ( DimDate[Date] ) ) )
+
+// Customers with 2+ orders in the selected period.
+Repeat Customers =
+COUNTROWS ( FILTER ( VALUES ( FactSales[Customer ID] ), [Total Orders] >= 2 ) )
+
+Repeat Customer % = DIVIDE ( [Repeat Customers], [Total Customers] )
+
+// ---------- Narrative card (Executive Overview) ----------
+Executive Summary =
+"Sales " & FORMAT ( [Total Sales], "$#,0" )
+    & " | Profit " & FORMAT ( [Total Profit], "$#,0" )
+    & " | Margin " & FORMAT ( [Profit Margin %], "0.0%" )
+    & IF ( NOT ISBLANK ( [Sales YoY %] ),
+        " | Sales " & FORMAT ( [Sales YoY %], "+0.0%;-0.0%" ) & " vs last year" )
