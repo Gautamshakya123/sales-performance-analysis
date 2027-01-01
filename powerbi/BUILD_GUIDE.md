@@ -1,4 +1,20 @@
-# Building `sales_performance.pbix` (your part)
+# How the dashboard is built
+
+## Quick way: open the ready-made project
+
+The finished dashboard is `sales_performance.pbip` in this folder (a Power BI Project: the model and report
+are saved as text files, so Git can show every change).
+
+1. Open `sales_performance.pbip` in Power BI Desktop.
+2. If the project is not at `D:\sales-performance-dashboard`, go to **Transform data > Edit parameters** and set
+   `DataFolder` to your `data\processed` folder, then **Refresh**.
+3. Check it: `powershell -ExecutionPolicy Bypass -File powerbi/test_model.ps1` (add `-Refresh` to reload the
+   CSVs first). It checks 26 numbers against `docs/expected_kpi_values.md` and ends with "All checks passed".
+4. Want a single file to share? **File > Save as**, pick **Power BI file (*.pbix)**.
+
+The steps below explain how the same dashboard is built by hand, for learning or rebuilding.
+
+# Building it by hand
 
 Everything Power BI needs is ready in `data/processed/`. Follow these steps in Power BI Desktop and save
 the file here as `powerbi/sales_performance.pbix`.

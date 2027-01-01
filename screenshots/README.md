@@ -1,9 +1,10 @@
 # Screenshots
 
-Add one PNG per report page after building the .pbix (see powerbi/BUILD_GUIDE.md, step 6):
+One PNG per page of `powerbi/sales_performance.pbip`, captured from Power BI Desktop with all slicers on "All":
 
 - 01_executive_overview.png
 - 02_product_performance.png
 - 03_customer_insights.png
 - 04_regional_performance.png
-- 05_data_model.png
+
+Tables show money in the number format of the PC that opens the report (Power BI follows Windows regional settings).
