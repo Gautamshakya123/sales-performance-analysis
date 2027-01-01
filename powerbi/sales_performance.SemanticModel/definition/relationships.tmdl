@@ -1,0 +1,24 @@
+relationship FactSales_OrderDate
+	fromColumn: FactSales.'Order Date'
+	toColumn: DimDate.Date
+
+relationship FactSales_ShipDate
+	isActive: false
+	fromColumn: FactSales.'Ship Date'
+	toColumn: DimDate.Date
+
+relationship FactSales_Customer
+	fromColumn: FactSales.'Customer ID'
+	toColumn: DimCustomer.'Customer ID'
+
+relationship FactSales_Product
+	fromColumn: FactSales.'Product Key'
+	toColumn: DimProduct.'Product Key'
+
+relationship FactSales_Geography
+	fromColumn: FactSales.'Geography Key'
+	toColumn: DimGeography.'Geography Key'
+
+relationship FactSalesTarget_Month
+	fromColumn: FactSalesTarget.'Month Start'
+	toColumn: DimDate.Date

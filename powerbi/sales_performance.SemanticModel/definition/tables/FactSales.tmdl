@@ -1,0 +1,88 @@
+table FactSales
+
+	column 'Row ID'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Row ID
+
+	column 'Order ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Order Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+	column 'Ship Mode'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+	column 'Ship Days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ship Days
+
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column 'Geography Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Geography Key
+
+	column Sales
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Sales
+
+	column Quantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Discount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Discount
+
+	column Profit
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Profit
+
+	column 'Is Duplicate Line'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: Is Duplicate Line
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactSales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Row ID", Int64.Type}, {"Order ID", type text}, {"Order Date", type date}, {"Ship Date", type date}, {"Ship Mode", type text}, {"Ship Days", Int64.Type}, {"Customer ID", type text}, {"Product Key", Int64.Type}, {"Geography Key", Int64.Type}, {"Sales", type number}, {"Quantity", Int64.Type}, {"Discount", type number}, {"Profit", type number}, {"Is Duplicate Line", type logical}}, "en-US")
+				in
+				    Typed

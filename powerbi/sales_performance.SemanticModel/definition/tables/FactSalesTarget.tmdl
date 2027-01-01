@@ -1,0 +1,32 @@
+table FactSalesTarget
+	isHidden
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column Category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Sales Target'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		summarizeBy: none
+		sourceColumn: Sales Target
+
+	partition FactSalesTarget = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactSalesTarget.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Month Start", type date}, {"Category", type text}, {"Sales Target", type number}}, "en-US")
+				in
+				    Typed

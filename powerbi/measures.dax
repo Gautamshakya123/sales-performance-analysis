@@ -82,5 +82,5 @@ Executive Summary =
 "Sales " & FORMAT ( [Total Sales], "$#,0" )
     & " | Profit " & FORMAT ( [Total Profit], "$#,0" )
     & " | Margin " & FORMAT ( [Profit Margin %], "0.0%" )
-    & IF ( NOT ISBLANK ( [Sales YoY %] ),
+    & IF ( HASONEVALUE ( DimDate[Year] ) && NOT ISBLANK ( [Sales YoY %] ),
         " | Sales " & FORMAT ( [Sales YoY %], "+0.0%;-0.0%" ) & " vs last year" )

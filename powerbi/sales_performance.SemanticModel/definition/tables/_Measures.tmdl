@@ -1,0 +1,98 @@
+table _Measures
+
+	measure 'Total Sales' = SUM ( FactSales[Sales] )
+		formatString: \$#,0
+
+	measure 'Total Profit' = SUM ( FactSales[Profit] )
+		formatString: \$#,0
+
+	measure 'Total Quantity' = SUM ( FactSales[Quantity] )
+		formatString: #,0
+
+	measure 'Total Orders' = DISTINCTCOUNT ( FactSales[Order ID] )
+		formatString: #,0
+
+	measure 'Total Customers' = DISTINCTCOUNT ( FactSales[Customer ID] )
+		formatString: #,0
+
+	measure 'Profit Margin %' = DIVIDE ( [Total Profit], [Total Sales] )
+		formatString: 0.0%
+
+	measure 'Average Order Value' = DIVIDE ( [Total Sales], [Total Orders] )
+		formatString: \$#,0.00
+
+	measure 'Average Discount %' = AVERAGE ( FactSales[Discount] )
+		formatString: 0.0%
+
+	measure 'Loss Lines' = CALCULATE ( COUNTROWS ( FactSales ), FactSales[Profit] < 0 )
+		formatString: #,0
+
+	measure 'Sales YTD' = TOTALYTD ( [Total Sales], DimDate[Date] )
+		formatString: \$#,0
+
+	measure 'Sales Previous Year' = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: \$#,0
+
+	measure 'Sales YoY %' = DIVIDE ( [Total Sales] - [Sales Previous Year], [Sales Previous Year] )
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Profit Previous Year' = CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: \$#,0
+
+	measure 'Profit YoY %' = DIVIDE ( [Total Profit] - [Profit Previous Year], [Profit Previous Year] )
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Sales by Ship Date' = CALCULATE ( [Total Sales], USERELATIONSHIP ( DimDate[Date], FactSales[Ship Date] ) )
+		formatString: \$#,0
+
+	measure 'Sales Target' =
+			CALCULATE (
+			    SUM ( FactSalesTarget[Sales Target] ),
+			    TREATAS ( VALUES ( DimProduct[Category] ), FactSalesTarget[Category] )
+			)
+		formatString: \$#,0
+
+	measure 'Sales In Target Months' =
+			SUMX (
+			    VALUES ( DimDate[Year Month] ),
+			    IF ( NOT ISBLANK ( [Sales Target] ), [Total Sales] )
+			)
+		formatString: \$#,0
+
+	measure 'Target Attainment %' = DIVIDE ( [Sales In Target Months], [Sales Target] )
+		formatString: 0.0%
+
+	measure 'Target Gap' = [Sales In Target Months] - [Sales Target]
+		formatString: \$#,0
+
+	measure 'New Customers' =
+			VAR firstDates =
+			    ADDCOLUMNS ( VALUES ( FactSales[Customer ID] ),
+			        "@first", CALCULATE ( MIN ( FactSales[Order Date] ), ALL ( DimDate ) ) )
+			RETURN
+			    COUNTROWS ( FILTER ( firstDates,
+			        [@first] >= MIN ( DimDate[Date] ) && [@first] <= MAX ( DimDate[Date] ) ) )
+		formatString: #,0
+
+	measure 'Repeat Customers' = COUNTROWS ( FILTER ( VALUES ( FactSales[Customer ID] ), [Total Orders] >= 2 ) )
+		formatString: #,0
+
+	measure 'Repeat Customer %' = DIVIDE ( [Repeat Customers], [Total Customers] )
+		formatString: 0.0%
+
+	measure 'Executive Summary' =
+			"Sales " & FORMAT ( [Total Sales], "$#,0" )
+			    & " | Profit " & FORMAT ( [Total Profit], "$#,0" )
+			    & " | Margin " & FORMAT ( [Profit Margin %], "0.0%" )
+			    & IF ( HASONEVALUE ( DimDate[Year] ) && NOT ISBLANK ( [Sales YoY %] ),
+			        " | Sales " & FORMAT ( [Sales YoY %], "+0.0%;-0.0%" ) & " vs last year" )
+
+	column Value
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Value = Int64.Type], {})

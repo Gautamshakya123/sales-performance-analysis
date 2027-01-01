@@ -1,0 +1,96 @@
+table DimCustomer
+
+	column 'Customer ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Customer Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+	column 'Last Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Last Order Date
+
+	column Frequency
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Frequency
+
+	column Monetary
+		dataType: double
+		formatString: \$#,0.00
+		summarizeBy: none
+		sourceColumn: Monetary
+
+	column 'Lifetime Profit'
+		dataType: double
+		formatString: \$#,0.00
+		summarizeBy: none
+		sourceColumn: Lifetime Profit
+
+	column 'Recency Days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Recency Days
+
+	column 'R Score'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: R Score
+
+	column 'F Score'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: F Score
+
+	column 'M Score'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: M Score
+
+	column 'RFM Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: RFM Code
+
+	column 'RFM Segment'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: RFM Segment
+
+	column 'Average Order Value'
+		dataType: double
+		formatString: \$#,0.00
+		summarizeBy: none
+		sourceColumn: Average Order Value
+
+	column 'Acquired In Last Year'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Acquired In Last Year
+
+	partition DimCustomer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\DimCustomer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Customer ID", type text}, {"Customer Name", type text}, {"Segment", type text}, {"First Order Date", type date}, {"Last Order Date", type date}, {"Frequency", Int64.Type}, {"Monetary", type number}, {"Lifetime Profit", type number}, {"Recency Days", Int64.Type}, {"R Score", Int64.Type}, {"F Score", Int64.Type}, {"M Score", Int64.Type}, {"RFM Code", type text}, {"RFM Segment", type text}, {"Average Order Value", type number}, {"Acquired In Last Year", type logical}}, "en-US")
+				in
+				    Typed
